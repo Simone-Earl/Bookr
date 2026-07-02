@@ -11,14 +11,17 @@ class AppointmentController extends Controller
     // 1. Show the user's dashboard with their appointments
     public function index()
 {
-    // Update all at once - much more efficient
+    // 1. Automatically update overdue appointments first (like we did earlier)
     Appointment::where('user_id', auth()->id())
         ->where('status', 'confirmed')
         ->where('end_time', '<', \Carbon\Carbon::now())
         ->update(['status' => 'overdue']);
 
-    $appointments = Appointment::where('user_id', auth()->id())->get();
-    
+    // 2. Fetch with pagination (let's use 5 per page so you can test it easily)
+    $appointments = Appointment::where('user_id', auth()->id())
+        ->orderBy('start_time', 'asc') // Orders by date
+        ->paginate(5); 
+
     return view('dashboard', compact('appointments'));
 }
     // 2. Show the booking form with generated time slots
