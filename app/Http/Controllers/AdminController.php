@@ -10,8 +10,13 @@ class AdminController extends Controller
     // View ALL appointments from ALL users
     public function index(Request $request)
     {
-        // Start the query
-        $query = Appointment::with('user');
+        // 1. Automatically flag ANY appointment that has passed its end time as 'overdue'
+        \App\Models\Appointment::where('status', 'confirmed')
+            ->where('end_time', '<', \Carbon\Carbon::now())
+            ->update(['status' => 'overdue']);
+
+        // 2. Start the query
+        $query = \App\Models\Appointment::with('user');
 
         // Search by client name
         if ($request->filled('search')) {
@@ -20,12 +25,12 @@ class AdminController extends Controller
             });
         }
 
-        // Filter by status
+        // Filter by status (This will now seamlessly catch the 'overdue' request!)
         if ($request->filled('status')) {
             $query->where('status', $request->status);
         }
 
-        // Swap ->get() for ->paginate() and preserve search filters across pages
+        // Paginate and preserve search filters across pages
         $appointments = $query->orderBy('start_time', 'asc')
                               ->paginate(10)
                               ->appends($request->query());

@@ -113,4 +113,24 @@ public function extend(Request $request, Appointment $appointment)
 
     return redirect()->route('dashboard')->with('success', 'Appointment extended successfully!');
 }
+
+    public function calendar()
+{
+    // Fetch only the logged-in user's appointments
+    $appointments = \App\Models\Appointment::where('user_id', auth()->id())->get();
+    
+    // Format them for FullCalendar
+    $events = $appointments->map(function ($appointment) {
+        return [
+            'title' => 'Appointment (' . ucfirst($appointment->status) . ')',
+            'start' => $appointment->start_time,
+            'end' => $appointment->end_time,
+            'color' => $appointment->status === 'completed' ? '#10B981' : 
+                      ($appointment->status === 'overdue' ? '#EF4444' : '#3B82F6'),
+            'url' => route('dashboard') // Clicking the event takes them to their dashboard
+        ];
+    });
+
+    return view('calendar', compact('events'));
+}
 }

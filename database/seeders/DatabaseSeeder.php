@@ -3,27 +3,32 @@
 namespace Database\Seeders;
 
 use App\Models\User;
+use App\Models\Appointment;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. Create your permanent Admin account
-        User::factory()->create([
-            'name' => 'Master Admin',
+        // 1. Create a primary test account for yourself WITH admin rights
+        $testUser = User::factory()->create([
+            'name' => 'Admin User',
             'email' => 'admin@example.com',
-            'password' => Hash::make('password123'), // Set your desired password here
-            'is_admin' => true,
+            'password' => bcrypt('password'),
+            'is_admin' => true, // <--- ADD THIS LINE
         ]);
 
-        // 2. (Optional) Create a dummy regular user to test with
-        User::factory()->create([
-            'name' => 'Regular User',
-            'email' => 'user@example.com',
-            'password' => Hash::make('password123'),
-            'is_admin' => false,
+        // Give your test account 5 random appointments
+        Appointment::factory(5)->create([
+            'user_id' => $testUser->id,
         ]);
+
+        // 2. Generate 10 random regular users
+        User::factory(10)->create()->each(function ($user) {
+            // For EVERY user created, generate between 2 and 6 appointments
+            Appointment::factory(rand(2, 6))->create([
+                'user_id' => $user->id,
+            ]);
+        });
     }
 }

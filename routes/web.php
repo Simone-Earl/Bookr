@@ -36,6 +36,8 @@ Route::middleware('auth')->group(function () {
         // Cancel/Delete appointment
         Route::delete('/admin/appointments/{appointment}', [\App\Http\Controllers\AdminController::class, 'destroy'])->name('admin.appointments.destroy');
     });
+
+    Route::get('/calendar', [App\Http\Controllers\AppointmentController::class, 'calendar'])->name('calendar');
 });
 
 require __DIR__.'/auth.php';
